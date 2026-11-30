@@ -11,9 +11,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 
-import org.apache.commons.text.WordUtils;
 import org.intermine.dataconversion.ItemWriter;
 import org.intermine.metadata.Model;
 import org.intermine.xml.full.Item;
@@ -87,7 +85,14 @@ public class CtgConverter extends CacheConverter {
     }
 
     public void parseAndStoreTrial(CtgStudy ctgStudy) throws Exception {
-        IDsHandler idsH = this.parseTrialIDs(ctgStudy);
+        IDsHandler idsH = ConverterUtils.parseCtgTrialIDs(ctgStudy);
+
+        if (Optional.ofNullable(ctgStudy.protocolSection)
+                .map(ProtocolSection::getIdentificationModule)
+                .map(IdentificationModule::getNctId)
+                .isPresent()) {
+            this.currentTrialID = ctgStudy.protocolSection.identificationModule.nctId;
+        }
 
         // TODO: allow study with no IDs (if any exist)
         if (idsH == null) {
@@ -182,41 +187,6 @@ public class CtgConverter extends CacheConverter {
         // TODO: comparator
 
         this.currentTrialID = null;
-    }
-
-    public IDsHandler parseTrialIDs(CtgStudy ctgStudy) {
-        IDsHandler idsH = null;
-
-        // TODO: trials have nctIdAliases...
-        // TODO: there is additional info regarding IDs, inferring id source/type should
-        // be attempted here first and then by the usual method
-
-        if (ctgStudy.protocolSection == null) {
-            this.writeLog("Warning: found study with no protocol section");
-        } else {
-            IdentificationModule idModule = ctgStudy.protocolSection.identificationModule;
-
-            if (idModule != null) {
-                Set<String> ids = null;
-
-                // Adding other IDs if any
-                if (idModule.secondaryIdInfos != null) {
-                    ids = idModule.secondaryIdInfos.stream()
-                            .map(secId -> secId.id)
-                            .map(String::strip)
-                            .collect(Collectors.toSet());
-                } else {
-                    ids = new HashSet<String>();
-                }
-
-                ids.add(idModule.nctId);
-                this.currentTrialID = idModule.nctId;
-
-                idsH = new IDsHandler(this.dataSourceName, ids);
-            }
-        }
-
-        return idsH;
     }
 
     /**
