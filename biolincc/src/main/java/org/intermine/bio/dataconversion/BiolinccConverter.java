@@ -271,7 +271,8 @@ public class BiolinccConverter extends CacheConverter {
         // not be used as an identifier"
         ID biolinccID = new ID(accessionNumber, ConverterCVT.ID_SOURCE_NHLBI, ConverterCVT.ID_TYPE_BIOLINCC, false);
 
-        idsH = new IDsHandler(accessionNumber, nctIds);
+        idsH = new IDsHandler(this.dataSourceName, nctIds);
+        idsH.addId(biolinccID);
 
         if (!ConverterUtils.isBlankOrNull(accessionNumber)) {
             this.currentTrialID = accessionNumber;
