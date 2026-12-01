@@ -765,7 +765,6 @@ public abstract class CacheConverter extends BaseConverter {
                         }
                     }
                 } else { // One study
-                    this.writeLog("Found one matching handler from same source");
                     storedHandler = storedHandlers.iterator().next();
                 }
             }
