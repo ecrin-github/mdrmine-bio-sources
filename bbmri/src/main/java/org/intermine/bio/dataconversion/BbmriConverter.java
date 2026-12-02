@@ -72,32 +72,27 @@ public class BbmriConverter extends CacheConverter
         // TODO: performance tests? compared to iterator
         while (nextLine != null) {
             if (!skipNext) {
-                Item study = null;
-
                 String trialID = this.getAndCleanValue(nextLine, "study_id");
+                IDsHandler idsH = new IDsHandler(this.dataSourceName, trialID);
+                Item study = this.getOrCreateStudyWithIDs(idsH);
 
-                if (this.studyMap.containsKey(trialID)) {
-                    study = this.studyMap.get(trialID);
+                if (study == null) {
+                    this.writeLog("Skipping null study with ID: " + trialID);
                 } else {
-                    study = this.createItem("Study");
-                    study.setAttributeIfNotNull("primaryIdentifier", trialID);
-                    store(study);
-                    this.studyMap.put(trialID, study);
-                }
-
-                String bbmriID = this.getAndCleanValue(nextLine, "bbmri_id");
-                if (!ConverterUtils.isBlankOrNull(bbmriID)) {
-                    Item biosample = this.linkStudyToBiosample(study, bbmriID); // Get or create Biosample based on ID
-                    biosample.setAttributeIfNotNull("title", this.getAndCleanValue(nextLine, "title"));
-                    biosample.setAttributeIfNotNull("description", this.getAndCleanValue(nextLine, "description"));
-                    biosample.setAttributeIfNotNull("materialTypes", this.getAndCleanValue(nextLine, "material_types"));
-                    biosample.setAttributeIfNotNull("accessUrl", this.getAndCleanValue(nextLine, "url"));
-                } else {
-                    this.createAndStoreClassItem(study, "Biosample",
-                        new String[][] { { "title", this.getAndCleanValue(nextLine, "title") },
-                                { "description", this.getAndCleanValue(nextLine, "description") },
-                                { "materialTypes", this.getAndCleanValue(nextLine, "material_types") },
-                                { "accessUrl", this.getAndCleanValue(nextLine, "url") } });
+                    String bbmriID = this.getAndCleanValue(nextLine, "bbmri_id");
+                    if (!ConverterUtils.isBlankOrNull(bbmriID)) {
+                        Item biosample = this.linkStudyToBiosample(study, bbmriID); // Get or create Biosample based on ID
+                        biosample.setAttributeIfNotNull("title", this.getAndCleanValue(nextLine, "title"));
+                        biosample.setAttributeIfNotNull("description", this.getAndCleanValue(nextLine, "description"));
+                        biosample.setAttributeIfNotNull("materialTypes", this.getAndCleanValue(nextLine, "material_types"));
+                        biosample.setAttributeIfNotNull("accessUrl", this.getAndCleanValue(nextLine, "url"));
+                    } else {
+                        this.createAndStoreClassItem(study, "Biosample",
+                            new String[][] { { "title", this.getAndCleanValue(nextLine, "title") },
+                                    { "description", this.getAndCleanValue(nextLine, "description") },
+                                    { "materialTypes", this.getAndCleanValue(nextLine, "material_types") },
+                                    { "accessUrl", this.getAndCleanValue(nextLine, "url") } });
+                    }
                 }
             } else {
                 skipNext = false;

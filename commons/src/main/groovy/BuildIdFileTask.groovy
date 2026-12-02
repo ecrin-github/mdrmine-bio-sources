@@ -243,10 +243,6 @@ class BuildIdFileTask {
     void parseCtg(Path dataFP) {
         BufferedReader br = Files.newBufferedReader(dataFP)
 
-        // CtgStudy object reader
-        ObjectReader<CtgStudy> objectReader = JSONFactory.getDefaultObjectReaderProvider()
-                .getObjectReader(CtgStudy.class)
-
         br.readLine() // JSON array start
 
         String line
@@ -258,38 +254,12 @@ class BuildIdFileTask {
                     println "Line: ${lineNumber}"
                 }
                 try {
-                    CtgStudy ctgStudy = ConverterUtils.getCtgStudy(line)
+                    IDsHandler idsH = ConverterUtils.parseCtgTrialIDs(line)
 
-                    // TODO: trials have nctIdAliases...
-                    // TODO: there is additional info regarding IDs, inferring id source/type should
-                    // be attempted here first and then by the usual method
-
-                    if (ctgStudy.protocolSection == null) {
-                        this.writeLog('CTG - Warning: found study with no protocol section')
+                    if (idsH == null) {
+                        this.writeLog('Skipping study with no IDs')
                     } else {
-                        IdentificationModule idModule = ctgStudy.protocolSection.identificationModule
-
-                        if (idModule == null) {
-                            this.writeLog('CTG - Warning: found study with no ID module')
-                        } else {
-                            Set<String> ids = null
-
-                            // Adding other IDs if any
-                            if (idModule.secondaryIdInfos != null) {
-                                ids = idModule.secondaryIdInfos.stream()
-                                        .map({ secId -> secId.id })
-                                        .map({ it -> it.strip() })
-                                        .collect(Collectors.toSet())
-                            } else {
-                                ids = new HashSet<String>()
-                            }
-
-                            ID nctId = new ID(idModule.nctId, ConverterCVT.ID_SOURCE_CTG, ConverterCVT.ID_TYPE_TRIAL_REGISTRY, true)
-                            IDsHandler idsH = new IDsHandler(ConverterCVT.SOURCE_NAME_CTG, nctId, true)
-                            idsH.addIds(ids)
-
-                            this.addToIdsMap(idsH)
-                        }
+                        this.addToIdsMap(idsH)
                     }
                 } catch (JSONException e) {
                     this.writeLog('CTG - Failed to read JSON study: ' + e)

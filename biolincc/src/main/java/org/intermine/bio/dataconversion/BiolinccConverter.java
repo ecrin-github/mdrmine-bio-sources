@@ -39,7 +39,7 @@ import com.opencsv.exceptions.CsvMalformedLineException;
  */
 public class BiolinccConverter extends CacheConverter {
     //
-    private static final String DATASET_TITLE = "BioLINCC study search 20261118";
+    private static final String DATASET_TITLE = "BioLINCC study search 20261130";
     private static final String DATA_SOURCE_NAME = "BioLINCC";
     private static final String DATA_SOURCE_DESC = "Biologic Specimen and Data Repository Information Coordinating Center (NIH)";
 
@@ -271,7 +271,8 @@ public class BiolinccConverter extends CacheConverter {
         // not be used as an identifier"
         ID biolinccID = new ID(accessionNumber, ConverterCVT.ID_SOURCE_NHLBI, ConverterCVT.ID_TYPE_BIOLINCC, false);
 
-        idsH = new IDsHandler(accessionNumber, nctIds);
+        idsH = new IDsHandler(this.dataSourceName, nctIds);
+        idsH.addId(biolinccID);
 
         if (!ConverterUtils.isBlankOrNull(accessionNumber)) {
             this.currentTrialID = accessionNumber;

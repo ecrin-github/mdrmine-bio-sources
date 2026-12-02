@@ -1005,13 +1005,57 @@ public class ConverterUtils {
     }
 
     /**
-     * This method is here to avoid errors in Groovy task
+     * TODO
+     * 
+     * @param ctgStudy
+     * @return
+     */
+    public static IDsHandler parseCtgTrialIDs(CtgStudy ctgStudy) {
+        IDsHandler idsH = null;
+
+        if (ctgStudy.protocolSection != null) {
+            IdentificationModule idModule = ctgStudy.protocolSection.identificationModule;
+
+            if (idModule != null) {
+                Set<String> ids = null;
+
+                // Adding secondary IDs if any
+                if (idModule.secondaryIdInfos != null) {
+                    ids = idModule.secondaryIdInfos.stream()
+                            .map(secId -> secId.id)
+                            .map(String::strip)
+                            .collect(Collectors.toSet());
+                }
+
+                if (ids == null) {
+                    ids = new HashSet<String>();
+                }
+
+                // Adding NCT ID aliases if any
+                if (idModule.nctIdAliases != null) {
+                    for (String alias : idModule.nctIdAliases) {
+                        ids.add(alias);
+                    }
+                }
+
+                ID nctId = new ID(idModule.nctId, ConverterCVT.ID_SOURCE_CTG, ConverterCVT.ID_TYPE_TRIAL_REGISTRY,
+                        true);
+                idsH = new IDsHandler(ConverterCVT.SOURCE_NAME_CTG, nctId, true);
+                idsH.addIds(ids);
+            }
+        }
+
+        return idsH;
+    }
+
+    /**
+     * TODO
      * 
      * @param line
      * @return
      */
-    public static CtgStudy getCtgStudy(String line) {
-        return JSON.parseObject(line, CtgStudy.class);
+    public static IDsHandler parseCtgTrialIDs(String line) {
+        return ConverterUtils.parseCtgTrialIDs(JSON.parseObject(line, CtgStudy.class));
     }
 
     /**
