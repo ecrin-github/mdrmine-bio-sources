@@ -58,7 +58,7 @@ public class CtgConverterCSV extends BaseConverter {
      * @param model  the Model
      */
     public CtgConverterCSV(ItemWriter writer, Model model) {
-        super(writer, model, DATA_SOURCE_NAME, DATASET_TITLE);
+        super(writer, model, null);
     }
 
     /**

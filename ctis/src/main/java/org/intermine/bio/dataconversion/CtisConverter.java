@@ -25,6 +25,7 @@ import java.time.LocalDate;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Hashtable;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -37,10 +38,6 @@ import java.util.regex.Pattern;
  * @author
  */
 public class CtisConverter extends CacheConverter {
-    private static final String DATASET_TITLE = "CTIS all trials 20261130";
-    private static final String DATA_SOURCE_NAME = "CTIS";
-    private static final String DATA_SOURCE_DESC = "Clinical Trials Information System (EMA)";
-
     private static final Pattern P_STATUS_COUNTRY = Pattern.compile("^(.+),(.+)$", Pattern.CASE_INSENSITIVE);
     private static final Pattern P_AGE_SECONDARY_SINGLE = Pattern
             .compile("^[^\\d]*?(<?\\d+\\+?)(?:\\h*-\\h*)?(\\d+)?\\h+(\\w+)[^\\d]*$", Pattern.CASE_INSENSITIVE);
@@ -71,8 +68,8 @@ public class CtisConverter extends CacheConverter {
      * @param writer the ItemWriter used to handle the resultant items
      * @param model  the Model
      */
-    public CtisConverter(ItemWriter writer, Model model) {
-        super(writer, model, DATA_SOURCE_NAME, DATASET_TITLE);
+    public CtisConverter(ItemWriter writer, Model model, Hashtable<String, String> properties) {
+        super(writer, model, properties);
     }
 
     /**
