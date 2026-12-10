@@ -2,6 +2,7 @@ package org.intermine.bio.dataconversion;
 
 import java.io.IOException;
 import java.time.LocalDate;
+import java.util.Hashtable;
 import java.util.Properties;
 import java.util.Set;
 
@@ -25,19 +26,16 @@ import org.intermine.xml.full.Item;
  *         Note: this.getModel() to access model
  */
 public abstract class BaseConverter extends BioFileConverter {
-    protected String dataSourceName = "";
-    protected String dataSetTitle = "";
     private String logDir = "";
     protected Logger logger = null;
     protected String currentTrialID = null;
     protected ObjectStore os = null;
     protected ObjectStoreWriter osw = null;
+    protected String dataSourceName = "";
 
-    public BaseConverter(ItemWriter writer, Model model, String dataSourceName,
-            String dataSetTitle) {
-        super(writer, model, dataSourceName, dataSetTitle);
-        this.dataSourceName = dataSourceName;
-        this.dataSetTitle = dataSetTitle;
+    public BaseConverter(ItemWriter writer, Model model, Hashtable<String, String> properties) {
+        super(writer, model, properties);
+        this.dataSourceName = properties.getOrDefault("datasource.name", "");
         this.initObjectStore();
     }
 

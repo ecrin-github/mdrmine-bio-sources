@@ -15,6 +15,7 @@ import java.lang.reflect.Method;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.Hashtable;
 import java.util.List;
 import java.util.Set;
 import java.util.regex.Matcher;
@@ -40,10 +41,6 @@ import java.util.stream.Collectors;
  * @author
  */
 public class EuctrConverter extends CacheConverter {
-    private static final String DATASET_TITLE = "EUCTR Digest 20261025";
-    private static final String DATA_SOURCE_NAME = "EUCTR";
-    private static final String DATA_SOURCE_DESC = "EU Clinical Trials Register";
-
     private static final Pattern P_HC_CODE = Pattern.compile(
             "\\h*therapeutic\\h*area:\\h*(.*)\\h+\\[(\\w+)\\]\\h*-\\h*(.*)\\h+\\[(\\w+)\\]\\h*",
             Pattern.CASE_INSENSITIVE);
@@ -73,8 +70,8 @@ public class EuctrConverter extends CacheConverter {
      * @param writer the ItemWriter used to handle the resultant items
      * @param model  the Model
      */
-    public EuctrConverter(ItemWriter writer, Model model) {
-        super(writer, model, DATA_SOURCE_NAME, DATASET_TITLE);
+    public EuctrConverter(ItemWriter writer, Model model, Hashtable<String, String> properties) {
+        super(writer, model, properties);
     }
 
     /**

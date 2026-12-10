@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Hashtable;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -98,9 +99,6 @@ public class WhoConverter extends CacheConverter {
     private static final String IC_PREFIX = "Inclusion criteria: ";
     private static final String EC_PREFIX = "Exclusion criteria: ";
 
-    private static final String DATASET_TITLE = "ICTRP 20261109";
-    private static final String DATA_SOURCE_NAME = "ICTRP";
-
     private String headersFilePath = "";
     private Map<String, Integer> fieldsToInd;
 
@@ -110,8 +108,8 @@ public class WhoConverter extends CacheConverter {
      * @param writer the ItemWriter used to handle the resultant items
      * @param model  the Model
      */
-    public WhoConverter(ItemWriter writer, Model model) {
-        super(writer, model, DATA_SOURCE_NAME, DATASET_TITLE);
+    public WhoConverter(ItemWriter writer, Model model, Hashtable<String, String> properties) {
+        super(writer, model, properties);
     }
 
     /**
