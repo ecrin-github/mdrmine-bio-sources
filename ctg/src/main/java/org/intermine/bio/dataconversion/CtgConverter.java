@@ -5,6 +5,7 @@ import java.io.Reader;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Hashtable;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
@@ -26,10 +27,6 @@ import com.alibaba.fastjson2.reader.ObjectReader;
  * @author
  */
 public class CtgConverter extends CacheConverter {
-    //
-    private static final String DATASET_TITLE = "CTG-studies-all-fields 20261130";
-    private static final String DATA_SOURCE_NAME = "CTG";
-    private static final String DATA_SOURCE_DESC = "ClinicalTrials.gov (NIH)";
     private static final String RESULTS_TAB_URL_SUFFIX = "?tab=results";
 
     private static final String ALLOCATION_NOT_APPLICABLE = "NA";
@@ -52,8 +49,8 @@ public class CtgConverter extends CacheConverter {
      * @param writer the ItemWriter used to handle the resultant items
      * @param model  the Model
      */
-    public CtgConverter(ItemWriter writer, Model model) {
-        super(writer, model, DATA_SOURCE_NAME, DATASET_TITLE);
+    public CtgConverter(ItemWriter writer, Model model, Hashtable<String, String> properties) {
+        super(writer, model, properties);
     }
 
     /**

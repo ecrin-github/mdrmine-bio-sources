@@ -23,28 +23,24 @@ import org.intermine.xml.full.Item;
 import java.io.Reader;
 import java.util.Map;
 import java.util.HashMap;
-
+import java.util.Hashtable;
 
 /**
  * 
  * @author
  */
-public class BbmriConverter extends CacheConverter
-{
-    //
-    private static final String DATASET_TITLE = "BBMRI Biosamples Manual mapping 20230903";
-    private static final String DATA_SOURCE_NAME = "BBMRI";
-
+public class BbmriConverter extends CacheConverter {
     private Map<String, Item> studyMap = new HashMap<String, Item>();
     private Map<String, Integer> fieldsToInd;
 
     /**
      * Constructor
+     * 
      * @param writer the ItemWriter used to handle the resultant items
-     * @param model the Model
+     * @param model  the Model
      */
-    public BbmriConverter(ItemWriter writer, Model model) {
-        super(writer, model, DATA_SOURCE_NAME, DATASET_TITLE);
+    public BbmriConverter(ItemWriter writer, Model model, Hashtable<String, String> properties) {
+        super(writer, model, properties);
     }
 
     /**
@@ -81,17 +77,19 @@ public class BbmriConverter extends CacheConverter
                 } else {
                     String bbmriID = this.getAndCleanValue(nextLine, "bbmri_id");
                     if (!ConverterUtils.isBlankOrNull(bbmriID)) {
-                        Item biosample = this.linkStudyToBiosample(study, bbmriID); // Get or create Biosample based on ID
+                        Item biosample = this.linkStudyToBiosample(study, bbmriID); // Get or create Biosample based on
+                                                                                    // ID
                         biosample.setAttributeIfNotNull("title", this.getAndCleanValue(nextLine, "title"));
                         biosample.setAttributeIfNotNull("description", this.getAndCleanValue(nextLine, "description"));
-                        biosample.setAttributeIfNotNull("materialTypes", this.getAndCleanValue(nextLine, "material_types"));
+                        biosample.setAttributeIfNotNull("materialTypes",
+                                this.getAndCleanValue(nextLine, "material_types"));
                         biosample.setAttributeIfNotNull("accessUrl", this.getAndCleanValue(nextLine, "url"));
                     } else {
                         this.createAndStoreClassItem(study, "Biosample",
-                            new String[][] { { "title", this.getAndCleanValue(nextLine, "title") },
-                                    { "description", this.getAndCleanValue(nextLine, "description") },
-                                    { "materialTypes", this.getAndCleanValue(nextLine, "material_types") },
-                                    { "accessUrl", this.getAndCleanValue(nextLine, "url") } });
+                                new String[][] { { "title", this.getAndCleanValue(nextLine, "title") },
+                                        { "description", this.getAndCleanValue(nextLine, "description") },
+                                        { "materialTypes", this.getAndCleanValue(nextLine, "material_types") },
+                                        { "accessUrl", this.getAndCleanValue(nextLine, "url") } });
                     }
                 }
             } else {

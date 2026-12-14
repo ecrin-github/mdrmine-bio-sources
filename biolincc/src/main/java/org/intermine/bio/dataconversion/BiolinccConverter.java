@@ -6,6 +6,7 @@ import java.time.LocalDate;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Hashtable;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -38,11 +39,6 @@ import com.opencsv.exceptions.CsvMalformedLineException;
  * @author
  */
 public class BiolinccConverter extends CacheConverter {
-    //
-    private static final String DATASET_TITLE = "BioLINCC study search 20261130";
-    private static final String DATA_SOURCE_NAME = "BioLINCC";
-    private static final String DATA_SOURCE_DESC = "Biologic Specimen and Data Repository Information Coordinating Center (NIH)";
-
     private static final Pattern P_HEADER = Pattern.compile("\\w+.*");
     private static final Pattern P_STUDY_YEARS = Pattern.compile("^([\\d+]{4}|Ongoing).*([\\d+]{4}|Ongoing).*$");
 
@@ -55,7 +51,6 @@ public class BiolinccConverter extends CacheConverter {
     private static final String STUDY_TYPE_MIXED = "Clinical Trial/Epidemiology Study";
     private static final String STUDY_TYPE_PROGRAM_EVALUATION = "Program Evaluation";
 
-    private Set<String> seenNctIds = new HashSet<String>();
     private Map<String, Integer> fieldsToInd;
 
     /**
@@ -64,8 +59,8 @@ public class BiolinccConverter extends CacheConverter {
      * @param writer the ItemWriter used to handle the resultant items
      * @param model  the Model
      */
-    public BiolinccConverter(ItemWriter writer, Model model) {
-        super(writer, model, DATA_SOURCE_NAME, DATASET_TITLE);
+    public BiolinccConverter(ItemWriter writer, Model model, Hashtable<String, String> properties) {
+        super(writer, model, properties);
     }
 
     /**

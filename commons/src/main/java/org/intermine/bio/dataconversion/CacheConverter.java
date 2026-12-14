@@ -29,8 +29,8 @@ import java.time.LocalDate;
 import java.util.*;
 
 public abstract class CacheConverter extends BaseConverter {
-    private String countriesFP = "";
-    private String countriesAltNamesFP = "";
+    private String countriesFilePath = "";
+    private String countriesAltNamesFilePath = "";
 
     protected Item existingStudy; // Indicates if currently parsing an existing study (if not null)
     protected boolean newerLastUpdate; // When parsing existing EUCTR study, true if last update date more recent than
@@ -79,9 +79,8 @@ public abstract class CacheConverter extends BaseConverter {
     protected Map<String, Set<Item>> people = new HashMap<String, Set<Item>>();
     protected Map<String, Set<Item>> relationships = new HashMap<String, Set<Item>>();
 
-    public CacheConverter(ItemWriter writer, Model model, String dataSourceName,
-            String dataSetTitle) {
-        super(writer, model, dataSourceName, dataSetTitle);
+    public CacheConverter(ItemWriter writer, Model model, Hashtable<String, String> properties) {
+        super(writer, model, properties);
         this.initObjectStore();
     }
 
@@ -119,8 +118,8 @@ public abstract class CacheConverter extends BaseConverter {
      * 
      * @param countriesFP the path to the countries data file
      */
-    public void setCountriesFP(String countriesFP) {
-        this.countriesFP = countriesFP;
+    public void setCountriesFilePath(String countriesFP) {
+        this.countriesFilePath = countriesFP;
     }
 
     /**
@@ -131,8 +130,8 @@ public abstract class CacheConverter extends BaseConverter {
      * @param countriesAltNamesFP the path to the countries alternative names data
      *                            file
      */
-    public void setCountriesAltNamesFP(String countriesAltNamesFP) {
-        this.countriesAltNamesFP = countriesAltNamesFP;
+    public void setCountriesAltNamesFilePath(String countriesAltNamesFP) {
+        this.countriesAltNamesFilePath = countriesAltNamesFP;
     }
 
     /**
@@ -401,17 +400,17 @@ public abstract class CacheConverter extends BaseConverter {
      * populates countriesMap
      */
     public void loadCountries() throws Exception {
-        if (this.countriesFP.equals("")) {
+        if (this.countriesFilePath.equals("")) {
             throw new Exception("countriesFP property not set in mdrmine project.xml");
         }
 
-        if (!(new File(this.countriesFP).isFile())) {
-            throw new Exception("Countries file does not exist (path tested: " + this.countriesFP + " )");
+        if (!(new File(this.countriesFilePath).isFile())) {
+            throw new Exception("Countries file does not exist (path tested: " + this.countriesFilePath + " )");
         }
 
         HashMap<String, List<String>> altNames = this.loadAltCountryNames();
 
-        FileReader in = new FileReader(this.countriesFP);
+        FileReader in = new FileReader(this.countriesFilePath);
         BufferedReader br = new BufferedReader(in);
 
         final CSVParser parser = new CSVParserBuilder()
@@ -483,17 +482,17 @@ public abstract class CacheConverter extends BaseConverter {
     public HashMap<String, List<String>> loadAltCountryNames() throws Exception {
         HashMap<String, List<String>> altNames = null;
 
-        if (this.countriesAltNamesFP.equals("")) {
+        if (this.countriesAltNamesFilePath.equals("")) {
             this.writeLog(
                     "Warning: countriesAltNamesFP property is not set in mdrmine project.xml, countries mapping will be worse");
         } else {
-            if (!(new File(this.countriesAltNamesFP).isFile())) {
+            if (!(new File(this.countriesAltNamesFilePath).isFile())) {
                 this.writeLog("Warning: countries alternative names file does not exist (path tested: "
-                        + this.countriesAltNamesFP + " ), countries mapping will be worse");
+                        + this.countriesAltNamesFilePath + " ), countries mapping will be worse");
             } else {
                 altNames = new HashMap<String, List<String>>();
 
-                FileReader in = new FileReader(this.countriesAltNamesFP);
+                FileReader in = new FileReader(this.countriesAltNamesFilePath);
                 BufferedReader br = new BufferedReader(in);
 
                 final CSVParser parser = new CSVParserBuilder()
