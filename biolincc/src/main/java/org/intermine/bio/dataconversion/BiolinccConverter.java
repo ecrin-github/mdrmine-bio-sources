@@ -661,10 +661,7 @@ public class BiolinccConverter extends CacheConverter {
      */
     public void parseNetwork(Item study, String networkStr) throws Exception {
         // TODO: contribType?
-        if (ConverterUtils.isValidName(networkStr)) {
-            this.createAndStoreClassItem(study, "Organisation",
-                    new String[][] { { "name", networkStr }, { "type", ConverterCVT.ORG_TYPE_NETWORK } });
-        }
+        this.linkStudyToOrganisation(study, null, networkStr, ConverterCVT.ORG_TYPE_NETWORK);
     }
 
     /**

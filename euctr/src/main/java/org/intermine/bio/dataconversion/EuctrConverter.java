@@ -434,11 +434,7 @@ public class EuctrConverter extends CacheConverter {
      * @throws Exception
      */
     public void parsePrimarySponsor(Item study, String primarySponsor) throws Exception {
-        if (!this.existingStudy() && ConverterUtils.isValidName(primarySponsor)) {
-            this.createAndStoreClassItem(study, "Organisation",
-                    new String[][] { { "contribType", ConverterCVT.CONTRIB_TYPE_SPONSOR },
-                            { "name", primarySponsor } });
-        }
+        this.linkStudyToOrganisation(study, ConverterCVT.CONTRIB_TYPE_SPONSOR, primarySponsor, null);
     }
 
     /**
@@ -1011,9 +1007,8 @@ public class EuctrConverter extends CacheConverter {
                                         { "email", ConverterUtils.getEmailFromString(email) },
                                         { "contribType", type } });
 
-                        if (ConverterUtils.isValidName(affiliation)) {
-                            Item affiliationOrg = this.createAndStoreClassItem(study, "Organisation",
-                                    new String[][] { { "name", affiliation } });
+                        Item affiliationOrg = this.linkStudyToOrganisation(study, null, affiliation, null);
+                        if (affiliationOrg != null) {
                             this.handleReferencesAndCollections(contactPerson, affiliationOrg);
                         }
                     }
@@ -1256,15 +1251,8 @@ public class EuctrConverter extends CacheConverter {
      * @param secondarySponsors
      */
     public void parseSecondarySponsors(Item study, List<String> secondarySponsors) throws Exception {
-        if (!this.existingStudy()) {
-            for (String secondarySponsor : secondarySponsors) {
-                // TODO: ROR
-                if (ConverterUtils.isValidName(secondarySponsor)) {
-                    this.createAndStoreClassItem(study, "Organisation",
-                            new String[][] { { "contribType", ConverterCVT.CONTRIB_TYPE_SPONSOR },
-                                    { "name", secondarySponsor } });
-                }
-            }
+        for (String secondarySponsor : secondarySponsors) {
+            this.linkStudyToOrganisation(study, ConverterCVT.CONTRIB_TYPE_SPONSOR, secondarySponsor, null);
         }
     }
 
@@ -1330,15 +1318,8 @@ public class EuctrConverter extends CacheConverter {
      * @throws Exception
      */
     public void parseSourceSupports(Item study, List<String> sourceSupports) throws Exception {
-        if (!this.existingStudy()) {
-            for (String org : sourceSupports) {
-                // TODO: ROR
-                if (ConverterUtils.isValidName(org)) {
-                    this.createAndStoreClassItem(study, "Organisation",
-                            new String[][] { { "contribType", ConverterCVT.CONTRIB_TYPE_STUDY_FUNDER },
-                                    { "name", org } });
-                }
-            }
+        for (String org : sourceSupports) {
+            this.linkStudyToOrganisation(study, ConverterCVT.CONTRIB_TYPE_STUDY_FUNDER, org, null);
         }
     }
 

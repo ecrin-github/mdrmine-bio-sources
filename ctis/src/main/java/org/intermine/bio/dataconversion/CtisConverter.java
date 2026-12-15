@@ -268,7 +268,7 @@ public class CtisConverter extends CacheConverter {
     }
 
     /**
-     * TODO
+     * Note: unused
      * 
      * @param study
      * @param trialID
@@ -791,11 +791,11 @@ public class CtisConverter extends CacheConverter {
                     sponsor = separatedSponsors[i];
                     type = separatedTypes[i];
                     if (!seenSponsors.contains(sponsor) && ConverterUtils.isValidName(sponsor)) {
-                        // TODO: organisationRor
-                        this.createAndStoreClassItem(study, "Organisation",
-                                new String[][] { { "contribType", ConverterCVT.CONTRIB_TYPE_SPONSOR },
-                                        { "name", sponsor }, { "type", type } });
-                        seenSponsors.add(sponsor);
+                        Item org = this.linkStudyToOrganisation(study, ConverterCVT.CONTRIB_TYPE_SPONSOR, sponsor,
+                                type);
+                        if (org != null) {
+                            seenSponsors.add(sponsor);
+                        }
                     }
                 }
             }

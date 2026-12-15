@@ -349,10 +349,8 @@ public class ConverterUtils {
      */
     public static void handleReferencesAndCollections(Model model, Item itemA, Item itemB) throws Exception {
         if (itemA != null && itemB != null) {
-            ReferenceDescriptor rdInAOfB = ConverterUtils.getReferenceDescriptorInItemAOfItemB(model, itemA, itemB); // Can
-                                                                                                                     // be
-                                                                                                                     // a
-            // CollectionDescriptor
+            // Can be a CollectionDescriptor
+            ReferenceDescriptor rdInAOfB = ConverterUtils.getReferenceDescriptorInItemAOfItemB(model, itemA, itemB);
 
             // Reference in itemA to itemB
             if (rdInAOfB != null) {
