@@ -31,6 +31,7 @@ import java.util.*;
 public abstract class CacheConverter extends BaseConverter {
     private String countriesFilePath = "";
     private String countriesAltNamesFilePath = "";
+    private String rorFilePath = "";
 
     protected Item existingStudy; // Indicates if currently parsing an existing study (if not null)
     protected boolean newerLastUpdate; // When parsing existing EUCTR study, true if last update date more recent than
@@ -83,6 +84,9 @@ public abstract class CacheConverter extends BaseConverter {
     protected Map<String, Set<Item>> people = new HashMap<String, Set<Item>>();
     protected Map<String, Set<Item>> relationships = new HashMap<String, Set<Item>>();
 
+    // ROR map for Organisations
+    protected Map<String, String> rorIds = new HashMap<String, String>();
+
     public CacheConverter(ItemWriter writer, Model model, Hashtable<String, String> properties) {
         super(writer, model, properties);
         this.initObjectStore();
@@ -100,6 +104,7 @@ public abstract class CacheConverter extends BaseConverter {
          */
         this.startLogging(this.dataSourceName);
         this.loadCountries();
+        this.loadROR();
 
         // Parsing in subclass
         this.parseData(reader);
@@ -136,6 +141,17 @@ public abstract class CacheConverter extends BaseConverter {
      */
     public void setCountriesAltNamesFilePath(String countriesAltNamesFP) {
         this.countriesAltNamesFilePath = countriesAltNamesFP;
+    }
+
+    /**
+     * Set ROR CV data path from the corresponding source property in
+     * project.xml.
+     * Method called by InterMine.
+     * 
+     * @param rorFP the path to the ror data file
+     */
+    public void setRorFilePath(String rorFP) {
+        this.rorFilePath = rorFP;
     }
 
     /**
@@ -586,6 +602,139 @@ public abstract class CacheConverter extends BaseConverter {
 
     /**
      * TODO
+     * populates rorIds map
+     * 
+     * @throws Exception
+     */
+    public void loadROR() throws Exception {
+        if (ConverterUtils.isBlankOrNull(this.rorFilePath)) {
+            this.writeLog(
+                    "Warning: couldn't find the ROR filepath (ror.file.path property in project.xml), Organisation.ror will not be filled");
+        } else {
+            if (!(new File(this.rorFilePath).isFile())) {
+                this.writeLog("ROR file does not exist (path tested: " + this.rorFilePath
+                        + " ), Organisation.ror will not be filled");
+            }
+        }
+
+        FileReader in = new FileReader(this.rorFilePath);
+        BufferedReader br = new BufferedReader(in);
+
+        final CSVParser parser = new CSVParserBuilder()
+                .withSeparator(',')
+                .build();
+        final CSVReader csvReader = new CSVReaderBuilder(br)
+                .withCSVParser(parser)
+                .build();
+
+        boolean skipNext = false;
+
+        // Get headers to index map
+        Map<String, Integer> fieldsToInd = this.getRorHeaders(csvReader.readNext());
+
+        csvReader.readNext(); // Skip headers
+        String[] lineValues = csvReader.readNext();
+
+        while (lineValues != null) {
+            if (!skipNext) {
+                String ror = lineValues[fieldsToInd.get("id")];
+                if (!ConverterUtils.isBlankOrNull(ror)) {
+                    String acronymsStr = lineValues[fieldsToInd.get("names.types.acronym")];
+                    String aliasesStr = lineValues[fieldsToInd.get("names.types.alias")];
+                    String labelsStr = lineValues[fieldsToInd.get("names.types.label")];
+                    String displayName = lineValues[fieldsToInd.get("names.types.ror_display")];
+
+                    if (!ConverterUtils.isBlankOrNull(acronymsStr)) {
+                        String[] acronyms = acronymsStr.split(";");
+                        for (String acronym : acronyms) {
+                            String[] splitted = acronym.split(": ");
+                            if (splitted.length > 1 && !ConverterUtils.isBlankOrNull(splitted[1])) {
+                                this.rorIds.put(splitted[1].toLowerCase(), ror);
+                            }
+                        }
+                    }
+
+                    if (!ConverterUtils.isBlankOrNull(aliasesStr)) {
+                        String[] aliasas = aliasesStr.split(";");
+                        for (String alias : aliasas) {
+                            String[] splitted = alias.split(": ");
+                            if (splitted.length > 1 && !ConverterUtils.isBlankOrNull(splitted[1])) {
+                                this.rorIds.put(splitted[1].toLowerCase(), ror);
+                            }
+                        }
+                    }
+
+                    if (!ConverterUtils.isBlankOrNull(labelsStr)) {
+                        String[] labels = labelsStr.split(";");
+                        for (String label : labels) {
+                            String[] splitted = label.split(": ");
+                            if (splitted.length > 1 && !ConverterUtils.isBlankOrNull(splitted[1])) {
+                                this.rorIds.put(splitted[1].toLowerCase(), ror);
+                            }
+                        }
+                    }
+
+                    if (!ConverterUtils.isBlankOrNull(displayName)) {
+                        this.rorIds.put(displayName.toLowerCase(), ror);
+                    }
+                }
+            } else {
+                skipNext = false;
+            }
+            try {
+                lineValues = csvReader.readNext();
+            } catch (CsvMalformedLineException e) {
+                this.writeLog("Found malformed line, skipping it: " + e);
+                lineValues = new String[0];
+                skipNext = true;
+            }
+        }
+
+        csvReader.close();
+    }
+
+    /**
+     * TODO
+     * 
+     * @param headersList
+     * @return
+     * @throws Exception
+     */
+    public Map<String, Integer> getRorHeaders(String[] headersList) throws Exception {
+        Map<String, Integer> fieldsToInd = new HashMap<String, Integer>();
+
+        if (headersList.length > 0) {
+            for (int ind = 0; ind < headersList.length; ind++) {
+                // Deleting the invisible \FEFF unicode character at the beginning of the header
+                // file
+                if (ind == 0 && Integer.toHexString(headersList[ind].charAt(0) | 0x10000).substring(1).toLowerCase()
+                        .equals("feff")) {
+                    headersList[ind] = headersList[ind].substring(1);
+                }
+                fieldsToInd.put(headersList[ind], ind);
+            }
+        } else {
+            throw new Exception("ROR Headers line is empty");
+        }
+
+        return fieldsToInd;
+    }
+
+    /**
+     * Attempt to find the ROR ID associated with the organisation name
+     * 
+     * @param orgName the name of the organisation to find the ROR ID of
+     * @return the ROR ID if found, null otherwise
+     */
+    public String getRorId(String orgName) {
+        if (!ConverterUtils.isBlankOrNull(orgName)) {
+            return this.rorIds.getOrDefault(orgName.toLowerCase(), null);
+        }
+        return null;
+    }
+
+    /**
+     * TODO
      * Note: unused but keeping it in case
      * 
      * @throws Exception
@@ -987,9 +1136,15 @@ public abstract class CacheConverter extends BaseConverter {
                 if (ConverterUtils.isBlankOrNull(ConverterUtils.getAttrValue(organisation, "type"))) {
                     organisation.setAttributeIfNotNull("type", orgType);
                 }
+
+                // Attempting to find ROR if not set already
+                if (ConverterUtils.isBlankOrNull(ConverterUtils.getAttrValue(organisation, "ror"))) {
+                    organisation.setAttributeIfNotNull("ror", this.getRorId(lowerName));
+                }
             } else {
                 organisation = this.createClassItem(study, "Organisation",
-                        new String[][] { { "name", orgName }, { "type", orgType } });
+                        new String[][] { { "name", orgName }, { "type", orgType },
+                                { "ror", this.getRorId(lowerName) } });
                 this.allOrganisations.put(lowerName, organisation);
             }
         }
