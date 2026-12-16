@@ -639,6 +639,7 @@ public abstract class CacheConverter extends BaseConverter {
             if (!skipNext) {
                 String ror = lineValues[fieldsToInd.get("id")];
                 if (!ConverterUtils.isBlankOrNull(ror)) {
+                    ror = ror.strip();
                     String acronymsStr = lineValues[fieldsToInd.get("names.types.acronym")];
                     String aliasesStr = lineValues[fieldsToInd.get("names.types.alias")];
                     String labelsStr = lineValues[fieldsToInd.get("names.types.label")];
@@ -649,7 +650,7 @@ public abstract class CacheConverter extends BaseConverter {
                         for (String acronym : acronyms) {
                             String[] splitted = acronym.split(": ");
                             if (splitted.length > 1 && !ConverterUtils.isBlankOrNull(splitted[1])) {
-                                this.rorIds.put(splitted[1].toLowerCase(), ror);
+                                this.rorIds.put(splitted[1].strip().toLowerCase(), ror);
                             }
                         }
                     }
@@ -659,7 +660,7 @@ public abstract class CacheConverter extends BaseConverter {
                         for (String alias : aliasas) {
                             String[] splitted = alias.split(": ");
                             if (splitted.length > 1 && !ConverterUtils.isBlankOrNull(splitted[1])) {
-                                this.rorIds.put(splitted[1].toLowerCase(), ror);
+                                this.rorIds.put(splitted[1].strip().toLowerCase(), ror);
                             }
                         }
                     }
@@ -669,13 +670,13 @@ public abstract class CacheConverter extends BaseConverter {
                         for (String label : labels) {
                             String[] splitted = label.split(": ");
                             if (splitted.length > 1 && !ConverterUtils.isBlankOrNull(splitted[1])) {
-                                this.rorIds.put(splitted[1].toLowerCase(), ror);
+                                this.rorIds.put(splitted[1].strip().toLowerCase(), ror);
                             }
                         }
                     }
 
                     if (!ConverterUtils.isBlankOrNull(displayName)) {
-                        this.rorIds.put(displayName.toLowerCase(), ror);
+                        this.rorIds.put(displayName.strip().toLowerCase(), ror);
                     }
                 }
             } else {
@@ -1127,8 +1128,7 @@ public abstract class CacheConverter extends BaseConverter {
         Item organisation = null;
 
         if (ConverterUtils.isValidName(orgName)) {
-            String lowerName = orgName.toLowerCase();
-            // TODO: ROR
+            String lowerName = orgName.strip().toLowerCase();
             if (this.allOrganisations.containsKey(lowerName)) {
                 organisation = this.allOrganisations.get(lowerName);
 
