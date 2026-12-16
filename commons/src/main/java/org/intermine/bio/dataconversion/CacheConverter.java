@@ -78,7 +78,6 @@ public abstract class CacheConverter extends BaseConverter {
     // Common to Study and SOs (key can be study id or SO id)
     protected Map<String, Set<Item>> sponsors = new HashMap<String, Set<Item>>();
     protected Map<String, Set<Item>> studyFunders = new HashMap<String, Set<Item>>();
-    protected Map<String, Set<Item>> collaboratingOrganisations = new HashMap<String, Set<Item>>();
     protected Map<String, Set<Item>> organisations = new HashMap<String, Set<Item>>();
     protected Map<String, Item> allOrganisations = new HashMap<String, Item>();
     protected Map<String, Set<Item>> people = new HashMap<String, Set<Item>>();
@@ -261,7 +260,7 @@ public abstract class CacheConverter extends BaseConverter {
                 this.publications, this.studySites, this.interventions, this.resultsSummaries,
                 this.protocols, this.statisticalAnalysisPlans, this.informedConsentForms,
                 this.biosamples, this.ethicsApprovalNotifications, this.individualParticipantData,
-                this.organisations, this.sponsors, this.studyFunders, this.collaboratingOrganisations,
+                this.organisations, this.sponsors, this.studyFunders,
                 this.people, this.relationships, this.datasets);
 
         this.writeLog("Storing all items");
@@ -336,7 +335,6 @@ public abstract class CacheConverter extends BaseConverter {
 
         this.sponsors = null;
         this.studyFunders = null;
-        this.collaboratingOrganisations = null;
         this.organisations = null;
         this.allOrganisations = null;
         this.people = null;
@@ -370,7 +368,7 @@ public abstract class CacheConverter extends BaseConverter {
         // Maps where item have a collection of studies, and therefore must be handled
         // differently
         List<Map<String, Set<Item>>> specialMaps = Arrays.asList(
-                this.studyConditions, this.interventions, this.organisations, this.collaboratingOrganisations,
+                this.studyConditions, this.interventions, this.organisations,
                 this.studyFunders, this.sponsors, this.biosamples, this.people);
 
         // Getting and removing study from studies map
@@ -1158,9 +1156,6 @@ public abstract class CacheConverter extends BaseConverter {
                 } else if (contribType.equals(ConverterCVT.CONTRIB_TYPE_STUDY_FUNDER)) {
                     study.addToCollection("studyFunders", organisation);
                     organisation.addToCollection("fundedStudies", study);
-                } else if (contribType.equals(ConverterCVT.CONTRIB_TYPE_COLLABORATING_ORG)) {
-                    study.addToCollection("collaboratingOrganisations", organisation);
-                    organisation.addToCollection("collaboratedStudies", study);
                 } else if (!contribType.equals("organisations")) {
                     this.writeLog("Warning: unknown organisation contribType argument \"" + contribType + "\"");
                 }

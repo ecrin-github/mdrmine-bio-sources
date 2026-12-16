@@ -126,7 +126,6 @@ public class ConverterCVT {
     public static final String CONTRIB_TYPE_SPONSOR = "Sponsor";
     public static final String CONTRIB_TYPE_SPONSOR_INVESTIGATOR = "Sponsor Investigator";
     public static final String CONTRIB_TYPE_STUDY_FUNDER = "Study funder";
-    public static final String CONTRIB_TYPE_COLLABORATING_ORG = "Collaborating organisation";
     public static final String CONTRIB_TYPE_SITE_CONTACT = "Clinical site contact";
     // Note: not in current MDR, this is for now used for CTG Collaborators that are
     // not orgs

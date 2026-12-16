@@ -662,8 +662,7 @@ public class CtgConverter extends CacheConverter {
                                                 { "contribType", ConverterCVT.CONTRIB_TYPE_COLLABORATING_PERSON },
                                                 { "fullName", c.name } });
                             } else {
-                                this.linkStudyToOrganisation(study, ConverterCVT.CONTRIB_TYPE_COLLABORATING_ORG, c.name,
-                                        collaboratorType);
+                                this.linkStudyToOrganisation(study, null, c.name, collaboratorType);
                             }
                         }
                     } else {
