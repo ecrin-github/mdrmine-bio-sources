@@ -572,10 +572,10 @@ public class CtgConverter extends CacheConverter {
                         if (sponsorModule.leadSponsor != null
                                 && ConverterUtils.isValidName(sponsorModule.leadSponsor.name)) {
                             String sponsorType = CtgConverter.getEntityType(sponsorModule.leadSponsor.clazz);
-                            Item sponsorOrg = this.createAndStoreClassItem(study, "Organisation",
-                                    new String[][] { { "contribType", ConverterCVT.CONTRIB_TYPE_SPONSOR },
-                                            { "name", sponsorModule.leadSponsor.name },
-                                            { "type", sponsorType } });
+
+                            Item sponsorOrg = this.linkStudyToOrganisation(study, ConverterCVT.CONTRIB_TYPE_SPONSOR,
+                                    sponsorModule.leadSponsor.name, sponsorType);
+
                             addedSponsor = true;
 
                             if (piPerson != null) {
@@ -621,10 +621,8 @@ public class CtgConverter extends CacheConverter {
                                     new String[][] { { "contribType", ConverterCVT.CONTRIB_TYPE_SPONSOR },
                                             { "fullName", sponsorModule.leadSponsor.name } });
                         } else {
-                            this.createAndStoreClassItem(study, "Organisation",
-                                    new String[][] { { "contribType", ConverterCVT.CONTRIB_TYPE_SPONSOR },
-                                            { "name", sponsorModule.leadSponsor.name },
-                                            { "type", sponsorType } });
+                            this.linkStudyToOrganisation(study, ConverterCVT.CONTRIB_TYPE_SPONSOR,
+                                    sponsorModule.leadSponsor.name, sponsorType);
                         }
                     }
                 } else {
@@ -664,10 +662,8 @@ public class CtgConverter extends CacheConverter {
                                                 { "contribType", ConverterCVT.CONTRIB_TYPE_COLLABORATING_PERSON },
                                                 { "fullName", c.name } });
                             } else {
-                                this.createAndStoreClassItem(study, "Organisation",
-                                        new String[][] { { "contribType", ConverterCVT.CONTRIB_TYPE_COLLABORATING_ORG },
-                                                { "name", c.name },
-                                                { "type", collaboratorType } });
+                                this.linkStudyToOrganisation(study, ConverterCVT.CONTRIB_TYPE_COLLABORATING_ORG, c.name,
+                                        collaboratorType);
                             }
                         }
                     } else {

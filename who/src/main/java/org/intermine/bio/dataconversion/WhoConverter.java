@@ -667,9 +667,8 @@ public class WhoConverter extends CacheConverter {
                             { "email", ConverterUtils.getEmailFromString(email) },
                             { "contribType", contribType } });
 
-            if (ConverterUtils.isValidName(affiliation)) {
-                Item affiliationOrg = this.createAndStoreClassItem(study, "Organisation",
-                        new String[][] { { "name", affiliation } });
+            Item affiliationOrg = this.linkStudyToOrganisation(study, null, affiliation, null);
+            if (affiliationOrg != null) {
                 this.handleReferencesAndCollections(contactPerson, affiliationOrg);
             }
         }
@@ -1060,12 +1059,7 @@ public class WhoConverter extends CacheConverter {
         if (!ConverterUtils.isBlankOrNull(studyOrgStr)) {
             // TODO: setting studyOrganisation object for now, need logic to distinguish
             // people from orgs
-
-            if (ConverterUtils.isValidName(studyOrgStr)) {
-                this.createAndStoreClassItem(study, "Organisation",
-                        new String[][] { { "contribType", contribType },
-                                { "name", studyOrgStr } });
-            }
+            this.linkStudyToOrganisation(study, null, studyOrgStr, contribType);
         }
     }
 

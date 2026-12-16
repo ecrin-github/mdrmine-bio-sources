@@ -135,7 +135,7 @@ public class ConverterUtils {
      *         "NULL", false otherwise
      */
     public static boolean isBlankOrNull(String s) {
-        return (s == null || s.trim().isEmpty() || s.trim().equalsIgnoreCase("NULL"));
+        return (s == null || s.strip().isEmpty() || s.strip().equalsIgnoreCase("NULL"));
     }
 
     /**
@@ -349,10 +349,8 @@ public class ConverterUtils {
      */
     public static void handleReferencesAndCollections(Model model, Item itemA, Item itemB) throws Exception {
         if (itemA != null && itemB != null) {
-            ReferenceDescriptor rdInAOfB = ConverterUtils.getReferenceDescriptorInItemAOfItemB(model, itemA, itemB); // Can
-                                                                                                                     // be
-                                                                                                                     // a
-            // CollectionDescriptor
+            // Can be a CollectionDescriptor
+            ReferenceDescriptor rdInAOfB = ConverterUtils.getReferenceDescriptorInItemAOfItemB(model, itemA, itemB);
 
             // Reference in itemA to itemB
             if (rdInAOfB != null) {
